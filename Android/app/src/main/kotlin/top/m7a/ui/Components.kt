@@ -505,7 +505,7 @@ internal fun BigActionButton(
         ActionStyle.START -> when {
             nightButton && pressed -> SolidColor(Color(0xFFDF7078)) to Color(0xFF3A2224)
             nightButton && hovered -> SolidColor(Color(0xFFF0959B)) to brand.onAction
-            else -> Brush.horizontalGradient(listOf(brand.actionStart, brand.actionEnd)) to brand.onAction
+            else -> brand.actionBackground to brand.onAction
         }
         ActionStyle.STOP -> if (nightButton) {
             val opacity = if (pressed) 0.24f else if (hovered) 0.18f else 0.12f

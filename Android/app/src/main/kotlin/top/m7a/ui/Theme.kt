@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,8 +27,7 @@ internal data class BrandColors(
     val card: Color,
     val heroStart: Color,
     val heroEnd: Color,
-    val actionStart: Color,
-    val actionEnd: Color,
+    val actionBackground: Brush,
     val onAction: Color,
     val success: Color,
     val successContainer: Color,
@@ -36,9 +37,11 @@ internal data class BrandColors(
     val onWarningContainer: Color,
 )
 
-// 主色取桌面端的主题色 #F18CB9，按钮和文字用加深的同色相保证对比度；蓝色取自 Logo 里的相机和裙摆。
+// 与桌面浅色主题的 MARCH7TH_PINK 一致。
+private val March7thPink = Color(0xFFF18CB9)
+
 private val LightScheme = lightColorScheme(
-    primary = Color(0xFFC2397B),
+    primary = March7thPink,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFFD9E7),
     onPrimaryContainer = Color(0xFF3E0424),
@@ -61,7 +64,7 @@ private val LightScheme = lightColorScheme(
     onSurface = Color(0xFF221A1E),
     surfaceVariant = Color(0xFFF6E1E8),
     onSurfaceVariant = Color(0xFF5A474F),
-    surfaceTint = Color(0xFFC2397B),
+    surfaceTint = March7thPink,
     inverseSurface = Color(0xFF382E32),
     inverseOnSurface = Color(0xFFFFECF1),
     outline = Color(0xFF8A747D),
@@ -113,8 +116,7 @@ private val LightBrand = BrandColors(
     card = Color.White,
     heroStart = Color(0xFFFFE0EB),
     heroEnd = Color(0xFFE2EDFF),
-    actionStart = Color(0xFFEC5F99),
-    actionEnd = Color(0xFFD64688),
+    actionBackground = SolidColor(March7thPink),
     onAction = Color.White,
     success = Color(0xFF1E7B4B),
     successContainer = Color(0xFFD5F3E0),
@@ -128,8 +130,7 @@ private val DarkBrand = BrandColors(
     card = Color(0xFF211B24),
     heroStart = Color(0xFF4B2139),
     heroEnd = Color(0xFF1F2F52),
-    actionStart = Color(0xFFFFA3C7),
-    actionEnd = Color(0xFFF381B1),
+    actionBackground = Brush.horizontalGradient(listOf(Color(0xFFFFA3C7), Color(0xFFF381B1))),
     onAction = Color(0xFF4A0A2B),
     success = Color(0xFF7FDBA6),
     successContainer = Color(0xFF12492D),
@@ -156,8 +157,7 @@ private val EvernightScheme = DarkScheme.copy(
 private val EvernightBrand = DarkBrand.copy(
     heroStart = Color(0xFF1C1A2C),
     heroEnd = Color(0xFF321A2B),
-    actionStart = Color(0xFFEC8087),
-    actionEnd = Color(0xFFEC8087),
+    actionBackground = Brush.horizontalGradient(listOf(Color(0xFFEC8087), Color(0xFFEC8087))),
     onAction = Color(0xFF1B1B1B),
     success = Color(0xFF6CCB5F),
     warning = Color(0xFFFCE100),
