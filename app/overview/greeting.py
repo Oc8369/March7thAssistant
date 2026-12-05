@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from qfluentwidgets import BodyLabel, DropDownPushButton, FluentIcon as FIF, PrimaryPushButton, PushButton, \
     isDarkTheme, setCustomStyleSheet
 
+from app.common.design_tokens import DARK, LIGHT
 from app.common.mascot import Mascot, load_mascot, mascot_path
 from app.components.image_crossfade import ImageCrossFade
 from module.localization import tr
@@ -495,9 +496,8 @@ class GreetingCard(QWidget):
             return PushButton(button.text, parent)
         if category == "danger":
             light, dark = tinted_button_qss(self._evernight)
-            color = QColor("#ba3032" if self._evernight else "#c93a76")
-            dark_color = QColor("#e0656d" if self._evernight else "#f5a3c7")
-            widget = PushButton(FIF.CLOSE.colored(color, dark_color), button.text, parent)
+            icon = FIF.CLOSE.colored(accent(self._evernight, colors=LIGHT), accent(self._evernight, colors=DARK))
+            widget = PushButton(icon, button.text, parent)
             setCustomStyleSheet(widget, light, dark)
             return widget
         widget = PrimaryPushButton(ICONS.get(button.id, FIF.PLAY), button.text, parent)

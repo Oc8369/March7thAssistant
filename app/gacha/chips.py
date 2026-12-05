@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QAbstractButton, QButtonGroup, QSizePolicy, QWidge
 from qfluentwidgets import FlowLayout
 
 from app.overview.style import tone, with_alpha
+from app.pages.style import solid
 from module.gacha.pools import POOLS
 from module.localization import tr
 
@@ -88,7 +89,7 @@ class Chip(QAbstractButton):
             painter.setBrush(background)
             extra = foreground
         elif self.isChecked():
-            background, foreground = style.selected_colors()
+            background, foreground = solid()
             if self.isDown():
                 background = background.darker(108)
             elif self._hover:

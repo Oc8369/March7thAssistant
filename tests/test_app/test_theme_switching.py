@@ -101,8 +101,37 @@ def test_settings_task_link_color_is_independent_of_theme_switch_order(window, q
     for theme in ('evernight', 'dark', 'light', 'evernight', 'light', 'dark'):
         combo.setCurrentIndex(combo.findData(theme))
         link.ensurePolished()
-        expected = DARK.evernight_accent if theme == 'evernight' else DARK.deep_pink
+        expected = DARK.evernight_accent if theme == 'evernight' else DARK.brand_pink
         assert link.palette().color(QPalette.ColorRole.ButtonText).name() == expected, theme
+
+
+@pytest.mark.parametrize('window', [{'ui_theme': 'light', 'power_plan': [], 'build_target_enable': False}], indirect=True)
+def test_light_accent_matches_settings_buttons_across_pages(window):
+    from app.common.design_tokens import MARCH7TH_PINK
+    from module.overview.samples import sample_snapshot
+
+    def fill_at(widget, x, y):
+        image = widget.grab().toImage()
+        scale = image.devicePixelRatio()
+        return image.pixelColor(round(x * scale), round(y * scale)).name()
+
+    window.stackedWidget.setAnimationEnabled(False)
+    window.switchTo(window.settingInterface)
+    window.settingInterface.showCategory('appearance')
+    reference = window.settingInterface.pages['appearance'].host.overviewBackgroundCard.leftButton
+    assert fill_at(reference, 8, 4) == MARCH7TH_PINK
+
+    window.switchTo(window.homeInterface)
+    window.homeInterface.render(sample_snapshot('ready'))
+    assert fill_at(window.homeInterface.greeting._buttons[0], 8, 4) == MARCH7TH_PINK
+
+    assert window.navigate('task:power')
+    page = window.taskInterface.pages['power']
+    assert fill_at(page.header.runButton, 8, 4) == MARCH7TH_PINK
+    step = page.order.steps['default']
+    assert fill_at(step, 4, step.titleLabel.geometry().center().y()) == MARCH7TH_PINK
+    link = page.decorations.badges['power_plan'].docButton
+    assert link.palette().color(QPalette.ColorRole.ButtonText).name() == MARCH7TH_PINK
 
 
 def test_fixed_themes_stop_qt_following_the_system_color_scheme(window, monkeypatch):

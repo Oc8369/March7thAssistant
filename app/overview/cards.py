@@ -363,8 +363,7 @@ class StepRow(QWidget):
     @staticmethod
     def _colors(kind, evernight):
         if kind == "accent":
-            return QColor(LIGHT.evernight_accent if evernight else LIGHT.deep_pink), \
-                QColor(DARK.evernight_accent if evernight else DARK.deep_pink)
+            return accent(evernight, colors=LIGHT), accent(evernight, colors=DARK)
         if kind in ("success", "error", "warning"):
             return QColor(getattr(LIGHT, kind)), QColor(getattr(DARK, kind))
         return QColor(138, 138, 138), QColor(160, 160, 160)

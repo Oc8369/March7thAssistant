@@ -33,16 +33,15 @@ def css(color):
     return f"rgba({color.red()}, {color.green()}, {color.blue()}, {color.alphaF():.3f})"
 
 
-def accent(evernight=False):
-    """链接和强调文字的颜色。浅色下用深粉，白底上的对比度才够。"""
-    colors = palette()
-    return QColor(colors.evernight_accent if evernight else colors.deep_pink)
+def accent(evernight=False, *, colors=None):
+    """文字、图标和控件共用的主题强调色。"""
+    colors = colors or palette()
+    return QColor(colors.evernight_accent if evernight else colors.brand_pink)
 
 
 def brand(evernight=False):
     """进度条、插画等非文字元素用的品牌色。"""
-    colors = palette()
-    return QColor(colors.evernight_accent if evernight else colors.brand_pink)
+    return accent(evernight)
 
 
 def bar_success():
@@ -137,22 +136,19 @@ def _button_qss(selector, background, hover, pressed, foreground, pressed_foregr
 
 
 def primary_button_qss(evernight=False):
-    """实心主按钮：浅色深粉配白字，深色亮粉配深色字。返回 (浅色, 深色) 两份 QSS。"""
+    """返回主按钮的 (浅色, 深色) 覆盖样式。普通浅色沿用 Fluent 的品牌粉及交互状态。"""
     if evernight:
         return (_button_qss("PrimaryPushButton", "#ba3032", "#a92b2d", "#962628", "#ffffff", "#f3d6d6"),
                 _button_qss("PrimaryPushButton", "#ec8087", "#f0959b", "#df7078", "#1b1b1b", "#3a2224"))
-    return (_button_qss("PrimaryPushButton", "#c93a76", "#b8336b", "#a42d5f", "#ffffff", "#f6d9e6"),
-            _button_qss("PrimaryPushButton", "#f5a3c7", "#f7b4d2", "#e894b9", "#1b1b1b", "#3a2430"))
+    return ("", _button_qss("PrimaryPushButton", DARK.brand_pink, "#f7b4d2", "#e894b9", "#1b1b1b", "#3a2430"))
 
 
 def tinted_button_qss(evernight=False):
     """「停止」这类醒目但不是主操作的按钮。返回 (浅色, 深色) 两份 QSS。"""
-    def build(rgb, foreground):
-        r, g, b = rgb
+    def build(color):
+        r, g, b, _ = color.getRgb()
         return (f"PushButton {{ background-color: rgba({r}, {g}, {b}, 0.12);"
-                f" border: 1px solid rgba({r}, {g}, {b}, 0.35); color: {foreground}; }}"
+                f" border: 1px solid rgba({r}, {g}, {b}, 0.35); color: {color.name()}; }}"
                 f"PushButton:hover {{ background-color: rgba({r}, {g}, {b}, 0.18); }}"
                 f"PushButton:pressed {{ background-color: rgba({r}, {g}, {b}, 0.24); }}")
-    if evernight:
-        return build((186, 48, 50), "#ba3032"), build((224, 101, 109), "#e0656d")
-    return build((201, 58, 118), "#c93a76"), build((245, 163, 199), "#f5a3c7")
+    return build(accent(evernight, colors=LIGHT)), build(accent(evernight, colors=DARK))

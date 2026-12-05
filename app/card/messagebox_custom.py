@@ -282,7 +282,7 @@ class MessageBoxHtml(MessageBox):
 
 
 def style_card_button(card):
-    """设置卡上的主按钮换成和其他页面一致的深粉。"""
+    """更新卡片的主按钮沿用总览配色。"""
     light, dark = primary_button_qss(is_evernight())
     disabled = ("QPushButton:disabled { background-color: rgba(255, 255, 255, 0.16); border: none; color: rgba(255, 255, 255, 0.43); }"
                 if isDarkTheme() else

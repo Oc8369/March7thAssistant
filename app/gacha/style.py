@@ -69,13 +69,6 @@ def hover_fill():
     return QColor(255, 255, 255, 12) if isDarkTheme() else QColor(0, 0, 0, 8)
 
 
-def selected_colors():
-    """选中的卡池胶囊：和主按钮同色。返回 (底色, 文字)。"""
-    if is_evernight():
-        return (QColor("#ec8087"), QColor("#1b1b1b")) if isDarkTheme() else (QColor("#ba3032"), QColor("#ffffff"))
-    return (QColor("#f5a3c7"), QColor("#1b1b1b")) if isDarkTheme() else (QColor("#c93a76"), QColor("#ffffff"))
-
-
 def chip_surface(hover=False):
     if isDarkTheme():
         return QColor(255, 255, 255, 24 if hover else 14)

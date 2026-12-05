@@ -96,7 +96,7 @@ def bare_switch(parent=None):
 
 
 def style_primary(button, evernight=False):
-    """主按钮用深粉配白字（深色主题亮粉配深色字），和总览一致；分体按钮的两半都要改。"""
+    """主按钮沿用总览配色，分体按钮的两半使用同一套样式。"""
     from qfluentwidgets import PrimaryPushButton, setCustomStyleSheet
     from app.overview.style import primary_button_qss
     light, dark = primary_button_qss(evernight)

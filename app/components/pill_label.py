@@ -5,9 +5,11 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QLabel
 from qfluentwidgets import isDarkTheme, qconfig, setFont, themeColor
 
+from app.common.design_tokens import MARCH7TH_PINK
+
 
 def pill_colors(dark: bool):
-    """返回 (文字, 背景, 描边)。文字取主题色的深/浅色调，小字号下也保证对比度。"""
+    """返回胶囊的文字、半透明背景和描边色。"""
     base = themeColor()
     hue, saturation, value, _ = base.getHsvF()
     hue = max(hue, 0.0)
@@ -16,7 +18,8 @@ def pill_colors(dark: bool):
         background = QColor(base.red(), base.green(), base.blue(), 46)
         border = QColor(base.red(), base.green(), base.blue(), 92)
     else:
-        text = QColor.fromHsvF(hue, min(1.0, saturation * 1.6), min(value, 0.6))
+        text = (base if base.name() == MARCH7TH_PINK else
+                QColor.fromHsvF(hue, min(1.0, saturation * 1.6), min(value, 0.6)))
         background = QColor(base.red(), base.green(), base.blue(), 36)
         border = QColor(base.red(), base.green(), base.blue(), 115)
     return text, background, border

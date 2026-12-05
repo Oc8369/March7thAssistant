@@ -189,7 +189,7 @@ class SettingInterface(QWidget):
         self.searchBox = SearchLineEdit(self.sidePanel)
         self.searchBox.setPlaceholderText(tr("搜索设置"))
         self.categoryList = CategoryList(self.sidePanel)
-        self.hint = NoticeStrip(self.sidePanel, kind="info", stacked=True, regular_link_color=DARK.deep_pink)
+        self.hint = NoticeStrip(self.sidePanel, kind="info", stacked=True, regular_link_color=DARK.brand_pink)
         self.hint.setText(tr("每个任务做什么，在「任务」页设置。"))
         self.hint.setAction(tr("前往任务页 ›"))
         self.hint.actionClicked.connect(self._openTasks)

@@ -65,9 +65,9 @@ def inset_fill():
 
 def solid():
     """实心强调色和它上面的文字颜色，和主按钮一致。"""
-    if is_evernight():
-        return (QColor("#ec8087"), QColor("#1b1b1b")) if isDarkTheme() else (QColor("#ba3032"), QColor("#ffffff"))
-    return (QColor("#f5a3c7"), QColor("#1b1b1b")) if isDarkTheme() else (QColor("#c93a76"), QColor("#ffffff"))
+    colors = palette()
+    background = colors.evernight_button if is_evernight() else colors.brand_pink
+    return QColor(background), QColor("#1b1b1b" if isDarkTheme() else "#ffffff")
 
 
 def status_colors(kind):
