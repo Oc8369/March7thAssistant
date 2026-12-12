@@ -135,6 +135,7 @@ def test_lock_busy_and_task_restrictions(setup):
     [
         ("success", "success"),
         ("crash", "failed"),
+        ("completed", "failed"),
         ("timeout", "timeout"),
         ("skip", "skipped"),
         ("stop", "stopped"),
@@ -160,7 +161,9 @@ def test_child_deadline_and_control(setup, outcome, expected):
     proc.pid = 0x7FFFFFFC  # 不存在的进程
 
     def poll():
-        if outcome in ("success", "crash", "missing", "aborted_after_success", "missing_failed_step", "mixed") and tick[0]:
+        if tick[0] and outcome in (
+            "success", "crash", "missing", "completed", "aborted_after_success", "missing_failed_step", "mixed",
+        ):
             proc.returncode = 0 if outcome in ("success", "missing") else 1
         if outcome == "long_pause" and tick[0] > 5:
             proc.returncode = 0
@@ -189,6 +192,10 @@ def test_child_deadline_and_control(setup, outcome, expected):
         _atomic_write_json(runs.run_file(child, ".json"), {
             "exit_code": 1, "status": "failed", "steps_finished": outcome != "aborted_after_success", "steps": steps,
         })
+    if outcome == "completed":
+        _atomic_write_json(runs.run_file(child, ".json"), {
+            "exit_code": 1, "status": runs.STATUS_BLOCKED, "reason": "retry_already_completed",
+        })
     row = {"uid": A, "run_id": child}
     result, reason = rotation._run_child(
         session,
@@ -207,6 +214,9 @@ def test_child_deadline_and_control(setup, outcome, expected):
         row.update(status=result, reason=reason)
         shown = account_progress({"rotation": {"accounts": [row]}}, {})[0].status
         assert shown == ("partial" if outcome == "mixed" else "failed")
+    if outcome == "completed":
+        assert reason == "retry_already_completed"
+        assert row["child_status"] == runs.STATUS_BLOCKED
     if outcome in ("timeout", "stop", "skip"):
         proc.kill.assert_called_once()
     if outcome == "pause_stop":
@@ -652,3 +662,62 @@ runpy.run_path("main.py", run_name="__main__")
                             timeout=30, cwd=Path(__file__).resolve().parents[2],
                             env={**os.environ, "M7A_DATA_DIR": str(root), "M7A_SESSION_LAYOUT": ""})
     assert result.returncode == 0 and "verified-rotation-timeout" in result.stdout
+
+
+@pytest.mark.parametrize(("outcomes", "retry_step", "blocked"), [
+    (("retry_already_completed", "retry_already_completed"), "weekly_currencywars", True),
+    (("retry_already_completed",), "weekly_currencywars", True),
+    (("retry_already_completed", "success"), "weekly_currencywars", False),
+    (("retry_already_completed", "child_crashed"), "weekly_currencywars", False),
+    (("retry_already_completed", "skipped"), "weekly_currencywars", False),
+    (("retry_already_completed", "timeout"), "weekly_currencywars", False),
+    (("retry_already_completed", "retry_already_completed"), None, False),
+])
+def test_rotation_only_suppresses_finish_when_every_retry_already_completed(
+        setup, monkeypatch, outcomes, retry_step, blocked):
+    _, config, args, session = setup
+    # Use the real rotation/record handling with fake workers and no Windows operations.
+    store = Mock()
+    store.index.return_value = {"accounts": [
+        {"uid": uid, "name": uid, "rotate": True} for uid in (A, B)[:len(outcomes)]
+    ]}
+    monkeypatch.setattr(rotation, "require_supported", Mock())
+    config.after_finish = "Exit"
+    args.task = "routine"
+    args.retry_step = retry_step
+    finish = Mock()
+    results = [
+        (outcome, None) if outcome in ("success", "skipped", "timeout")
+        else ("failed", outcome)
+        for outcome in outcomes
+    ]
+
+    remaining = iter(results)
+
+    def run_child(session, row, task, args):
+        result = next(remaining)
+        if result[1] == "retry_already_completed":
+            row["child_status"] = runs.STATUS_BLOCKED
+        return result
+
+    child = Mock(side_effect=run_child)
+
+    code = rotation.rotate(session, config, args, store=store, run_child=child, finish=finish)
+    session.finish(code)
+    record = runs.load_run(session.run_id)
+
+    assert child.call_count == len(outcomes)
+    assert code == runs.EXIT_FAILED
+    if blocked:
+        from module.overview.run_data import account_progress
+
+        finish.assert_not_called()
+        assert record["status"] == runs.STATUS_BLOCKED
+        assert record["reason"] == "retry_already_completed"
+        assert record["error"] == "未执行：所有参与轮流的账号本周期均已完成该项"
+        assert [row["status"] for row in record["rotation"]["accounts"]] == ["skipped"] * len(outcomes)
+        assert [row.status for row in account_progress(record, {})] == ["skipped"] * len(outcomes)
+    else:
+        finish.assert_called_once()
+        assert record["status"] == runs.STATUS_FAILED
+        assert [(row["status"], row["reason"]) for row in record["rotation"]["accounts"]] == results

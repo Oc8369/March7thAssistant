@@ -116,6 +116,8 @@ def test_visible_cloud_supports_desktop_step_retries_on_windows(runner, monkeypa
     runner.cfg.control_backend = "cloud"
     runner.cfg.ui_profile = "pc_1080"
     runner.cfg.browser_headless_enable = False
+    runner.cfg.refresh_hour = 4
+    runner.cfg.fight_timestamp = runner.cfg.universe_timestamp = 0
     runner.run_session.record = {"retry_step": step}
     assert runner.main(action="routine") is not False
     runner.Daily.start.assert_called_once_with(only=step)
@@ -127,6 +129,8 @@ def test_overview_retry_dispatches_only_requested_full_run_step(runner, monkeypa
 
     runner.cfg.control_backend = "local"
     runner.cfg.ui_profile = "touch_720" if touch else "pc_1080"
+    runner.cfg.refresh_hour = 4
+    runner.cfg.echo_of_war_timestamp = 0
     runner.run_session.record = {"retry_step": "echo"}
     touch_routine = MagicMock(return_value=True)
     monkeypatch.setattr(rewards, "routine", touch_routine)

@@ -1,4 +1,5 @@
 """完整运行的编排顺序与准入条件。每组仍在原先构造步骤列表的时刻求值。"""
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date
 import sys
@@ -319,6 +320,26 @@ def report_unavailable_step(key, state):
     message = f"未执行「{STEP_NAMES[key]}」：{STATUS_TEXT[state]}"
     note_run_error(message)
     log.error(message)
+
+
+def completed_retry_state(key, cfg, *, touch=False, now=None, page=None):
+    """Only short-circuit steps the runtime would already omit from this retry."""
+    if key not in plan_order(cfg, touch):
+        return None
+    switches = nullcontext()
+    if page:
+        # 资产页重试与 run_page 使用相同的临时开关，不受完整运行总开关影响。
+        if page != "assets" or key not in PAGE_RETRY_STEPS[page]:
+            return None
+        from module.task_catalog import BY_ID
+        switches = cfg.standalone_switches(BY_ID[page].switches)
+    with switches:
+        state = entry_state(key, cfg, touch=touch, now=now)
+        if state == "pending" and key in ("ember", "relic_cleanup"):
+            # These two runtime checks use per-item or scheduled weekly timestamps
+            # that the general entry check does not inspect.
+            state = detail_state(key, cfg, now=now)
+    return state if state in ("done_day", "done_week", "done_month") else None
 
 
 def select_steps(order, cfg, actions, *, full_run=True, touch=False, only=None):
