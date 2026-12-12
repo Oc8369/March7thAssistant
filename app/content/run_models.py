@@ -22,8 +22,15 @@ from module.overview.run_log import read_log
 _PROBLEM_STATUSES = ("failed", "partial", "aborted", "timeout", "blocked")
 
 
-def _has_problems(entry, entries):
-    if entry.status not in ("stopped", "interrupted", "skipped"):
+def _has_problems(entry, entries, record):
+    # 轮转中有人跳过就可能显示「部分完成」，全部跳过时甚至会返回失败。
+    # 只有整轮没有独立错误、账号均成功或跳过时，才继续核对跳过前的步骤。
+    skipped_rotation = (
+        entry.status in ("partial", "failed") and not record.get("reason") and not record.get("error")
+        and any(row.status == "skipped" for row in entry.accounts)
+        and all(row.status in ("success", "skipped") for row in entry.accounts)
+    )
+    if not skipped_rotation and entry.status not in ("stopped", "interrupted", "skipped"):
         return entry.status in _PROBLEM_STATUSES
     # 主动停止不改变已发生的失败。轮流运行的步骤只保存在对应账号的子记录里。
     if any(step.status in _PROBLEM_STATUSES for step in entry.steps):
@@ -143,7 +150,7 @@ class RunHistory(QObject):
                     continue
             elif entry.parent_id:
                 continue
-            if problems and not _has_problems(entry, self._entries):
+            if problems and not _has_problems(entry, self._entries, self.raw(entry.id)):
                 continue
             groups[entry.started_at.date()].append(entry)
         return list(groups.items())

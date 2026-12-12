@@ -430,6 +430,37 @@ def test_stopped_rotation_keeps_problem_accounts_in_history(host, row, fields):
     assert not history.days(account=B, problems=True)
 
 
+@pytest.mark.parametrize("first_status", ["success", "skipped", "failed"])
+def test_skipped_account_does_not_make_a_partial_rotation_a_problem(host, first_status):
+    parent, first, second = (runs.new_run_id() for _ in range(3))
+    save(parent, status="failed", exit_code=runs.EXIT_FAILED, rotation={"accounts": [
+        {"uid": A, "run_id": first, "status": "skipped", "reason": "skipped"},
+        {"uid": B, "run_id": second, "status": "success"},
+    ]})
+    save(first, parent_run_id=parent, account={"uid": A}, status="stopped", stop_reason="skipped",
+         steps=[{"id": "power", "status": first_status}, {"id": "daily", "status": "interrupted"}])
+    save(second, parent_run_id=parent, account={"uid": B}, status="success")
+    history = host.runHistory
+    history.refresh()
+    assert history.entry(parent).status == "partial"
+    assert [r.id for _, group in history.days() for r in group] == [parent]
+    for account, rid in [(None, parent), (A, first)]:
+        shown = [r.id for _, group in history.days(account=account, problems=True) for r in group]
+        assert shown == ([rid] if first_status == "failed" else [])
+    assert not history.days(account=B, problems=True)
+
+
+@pytest.mark.parametrize("failure", [{}, {"reason": "rotation_finish_failed"}, {"error": "收尾失败"}])
+def test_all_skipped_rotation_only_reports_a_real_finish_failure(host, failure):
+    parent = runs.new_run_id()
+    save(parent, status="failed", exit_code=runs.EXIT_FAILED, **failure,
+         rotation={"accounts": [{"uid": A, "status": "skipped"}, {"uid": B, "status": "skipped"}]})
+    history = host.runHistory
+    history.refresh()
+    assert history.entry(parent).status == "failed"
+    assert bool(history.days(problems=True)) == bool(failure)
+
+
 @pytest.mark.parametrize("first_status", ["failed", "success", "skipped"])
 def test_stopped_rotation_keeps_failed_steps_of_stopped_account(host, first_status):
     parent, child = runs.new_run_id(), runs.new_run_id()
