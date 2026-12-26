@@ -124,6 +124,12 @@ h1{margin:22px 0 18px;font-size:clamp(2.25rem,1.35rem + 3.3vw,3.85rem);line-heig
 
 .art{position:relative;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1/1.04}
 .stage{position:absolute;inset:15% 0 0 11%;border-radius:40px;background:var(--stage);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+.hero .christmas .stage{background:radial-gradient(67% 65% at 77% 22%,#c1e4ff,transparent),radial-gradient(82% 67% at 22% 74%,#d8defd,transparent),#f4fbff;border-color:#cce2fa}
+@media (prefers-color-scheme:dark){
+  .hero .christmas .stage{background:radial-gradient(67% 65% at 77% 22%,#234066,transparent),radial-gradient(82% 67% at 22% 74%,#334577,transparent),#192437;border-color:#364d68}
+}
+.hero .ornament{position:absolute;left:23%;transform:translateX(-50%);height:auto;pointer-events:none;filter:drop-shadow(0 5px 5px #6332521a)}
+.hero .ornament[hidden],.hero .has-ornament .stage + .spark{display:none}
 .chibi{position:absolute;right:3%;bottom:2.5%;width:60%;height:auto;filter:drop-shadow(0 18px 22px rgba(30,37,71,.2));animation:float 6s ease-in-out infinite}
 .js .chibi:not(.ok){opacity:0}
 .chibi.ok{transition:opacity .5s}
@@ -1252,5 +1258,6 @@ html:not(.js) .dl-panel+.dl-panel{margin-top:64px}
   });
 })();
 </script>
+<script async src="/website/holiday.js?v=1"></script>
 </body>
 </html>

@@ -22,7 +22,10 @@
   </script>
   <!-- 主题样式不阻塞首次绘制：先显示下方的加载占位，脚本（约 48 KB）到达前样式早已就绪 -->
   <link rel="stylesheet" href="/assets/docsify/theme-simple.css" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="/assets/docsify/theme-simple.css"></noscript>
+  <noscript>
+    <link rel="stylesheet" href="/assets/docsify/theme-simple.css">
+    <style>#app .boot { display: none; }</style>
+  </noscript>
   <style>
     /* 品牌配色与字体：必须写在主题样式之后，同为 :root 时后者生效 */
     :root {
@@ -79,7 +82,7 @@
 
     body { margin: 0; background: var(--base-background-color, #fff); }
     .app-name-link { display: inline-flex !important; align-items: center; gap: 10px; line-height: 1.2; }
-    .app-name-link img { width: 36px; height: 36px; flex: none; }
+    .app-name-link img { width: 36px; height: 36px; flex: none; content: var(--christmas-avatar, normal); }
     .app-name-link small { display: block; font-size: 12px; font-weight: 600; opacity: .65; letter-spacing: .02em; }
     /* docsify 挂载前导航还是原始列表，先隐藏，避免主题样式到达前闪一下默认样式 */
     nav:not(.app-nav) { display: none; }
@@ -146,6 +149,7 @@
     </ul>
   </nav>
   <div id="app">
+    <noscript><p>文档站需要 JavaScript。也可以直接查看<a href="/assets/docs/Tutorial.md">使用教程原文</a>或<a href="/">返回官网</a>。</p></noscript>
     <div class="boot"><img src="/website/img/m7a-mark-120.webp" width="56" height="56" alt="">正在加载文档…</div>
   </div>
   <script>
@@ -216,6 +220,7 @@
     }
   </script>
   <script src="/assets/docsify/docsify.min.js"></script>
+  <script async src="/website/holiday.js?v=1"></script>
 </body>
 
 </html>
